@@ -1,0 +1,59 @@
+@startuml
+left to right direction
+
+actor "Покупець" as Buyer
+actor "Менеджер з продажу" as Manager
+actor "Адміністратор сайту" as Admin
+actor "Платіжний шлюз" as Payment
+actor "Служба доставки" as Delivery
+
+rectangle "Electronics Store" {
+
+  package "Функції покупця" {
+    usecase "Зареєструватися" as UC_Register
+    usecase "Увійти в систему" as UC_Login
+    usecase "Переглядати та шукати товари" as UC_Catalog
+    usecase "Порівнювати товари" as UC_Compare
+    usecase "Керувати кошиком" as UC_Cart
+    usecase "Оформити замовлення" as UC_Order
+    usecase "Перевірити наявність товару" as UC_Stock
+    usecase "Оплатити замовлення онлайн" as UC_Pay
+    usecase "Переглядати історію замовлень" as UC_History
+  }
+
+  package "Функції менеджера" {
+    usecase "Керувати замовленнями" as UC_ManageOrders
+  }
+
+  package "Функції адміністратора" {
+    usecase "Керувати каталогом і залишками" as UC_ManageCatalog
+  }
+
+  package "Зовнішні сервіси" {
+    usecase "Передати дані для доставки" as UC_Delivery
+  }
+}
+
+Buyer -- UC_Register
+Buyer -- UC_Login
+Buyer -- UC_Catalog
+Buyer -- UC_Compare
+Buyer -- UC_Cart
+Buyer -- UC_Order
+Buyer -- UC_History
+
+Manager -- UC_ManageOrders
+Admin -- UC_ManageCatalog
+
+Payment -- UC_Pay
+Delivery -- UC_Delivery
+
+UC_Order ..> UC_Stock : <<include>>
+UC_Pay ..> UC_Order : <<extend>>
+UC_Order ..> UC_Delivery : <<include>>
+
+UC_History ..> UC_Login : <<include>>
+UC_ManageOrders ..> UC_Login : <<include>>
+UC_ManageCatalog ..> UC_Login : <<include>>
+
+@enduml
