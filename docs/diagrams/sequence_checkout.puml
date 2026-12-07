@@ -1,0 +1,89 @@
+@startuml
+
+title Electronics Store - Order Checkout
+
+autonumber
+
+actor Buyer
+participant "Storefront\n(UI)" as UI
+participant OrderController as Controller
+participant OrderService as OrderService
+participant ProductRepository as ProductRepo
+participant OrderRepository as OrderRepo
+participant CartService as CartService
+database Database as DB
+participant PaymentGateway as Payment
+participant DeliveryService as Delivery
+
+Buyer -> UI : Підтверджує оформлення замовлення
+activate UI
+
+UI -> Controller : submitOrder(orderData)
+activate Controller
+
+Controller -> OrderService : createOrder(orderData)
+activate OrderService
+
+OrderService -> ProductRepo : checkAvailability(cartItems)
+activate ProductRepo
+ProductRepo -> DB : Запит залишків товарів
+activate DB
+DB --> ProductRepo : Дані про наявність
+deactivate DB
+ProductRepo --> OrderService : Результат перевірки
+deactivate ProductRepo
+
+alt Товари є в наявності
+
+    OrderService -> OrderService : calculateTotal()
+
+    OrderService -> Payment : processPayment(amount)
+    activate Payment
+    Payment --> OrderService : Результат оплати
+    deactivate Payment
+
+    alt Оплата успішна
+
+        OrderService -> OrderRepo : saveOrder(order)
+        activate OrderRepo
+        OrderRepo -> DB : Зберегти замовлення
+        activate DB
+        DB --> OrderRepo : Підтвердження збереження
+        deactivate DB
+        OrderRepo --> OrderService : Замовлення створено
+        deactivate OrderRepo
+
+        OrderService -> Delivery : createDelivery(orderData)
+        activate Delivery
+        Delivery --> OrderService : Дані доставки
+        deactivate Delivery
+
+        OrderService -> CartService : clearCart(customerId)
+        activate CartService
+        CartService -> DB : Очистити кошик
+        activate DB
+        DB --> CartService : Підтвердження
+        deactivate DB
+        CartService --> OrderService : Кошик очищено
+        deactivate CartService
+
+        OrderService --> Controller : Успішне оформлення замовлення
+    else Оплата неуспішна
+
+        OrderService --> Controller : Помилка оплати
+    end
+
+else Товарів недостатньо
+
+    OrderService --> Controller : Повідомлення про відсутність товару
+end
+
+deactivate OrderService
+
+Controller --> UI : Результат оформлення замовлення
+deactivate Controller
+
+UI --> Buyer : Відображення результату
+deactivate UI
+
+@enduml
