@@ -1,0 +1,111 @@
+@startuml
+
+skinparam classAttributeIconSize 0
+hide empty members
+
+abstract class Account {
+  -id : Long
+  -email : String
+  -passwordHash : String
+  +register() : void
+  +login() : boolean
+}
+
+class Customer {
+  -fullName : String
+  -phone : String
+  +viewOrderHistory() : List<Order>
+  +placeOrder() : Order
+}
+
+class Staff {
+  -role : StaffRole
+  +viewOrders() : List<Order>
+  +updateOrderStatus() : void
+  +manageProducts() : void
+}
+
+class Product {
+  -id : Long
+  -name : String
+  -price : Decimal
+  -quantityInStock : int
+  -category : String
+  +updatePrice(price : Decimal) : void
+  +updateStock(quantity : int) : void
+  +isAvailable() : boolean
+}
+
+class Cart {
+  -id : Long
+  +addProduct(product : Product) : void
+  +removeProduct(product : Product) : void
+  +calculateTotal() : Decimal
+  +clear() : void
+}
+
+class CartItem {
+  -quantity : int
+  +changeQuantity(quantity : int) : void
+  +calculateSubtotal() : Decimal
+}
+
+class Order {
+  -id : Long
+  -createdAt : DateTime
+  -status : OrderStatus
+  -paymentMethod : PaymentMethod
+  -deliveryMethod : DeliveryMethod
+  +create() : void
+  +updateStatus(status : OrderStatus) : void
+  +calculateTotal() : Decimal
+}
+
+class OrderItem {
+  -quantity : int
+  -price : Decimal
+  +calculateSubtotal() : Decimal
+}
+
+enum StaffRole {
+  MANAGER
+  ADMINISTRATOR
+}
+
+enum OrderStatus {
+  NEW
+  CONFIRMED
+  SHIPPED
+  DELIVERED
+}
+
+enum PaymentMethod {
+  ONLINE
+  CASH_ON_DELIVERY
+}
+
+enum DeliveryMethod {
+  COURIER
+  POST
+}
+
+Account <|-- Customer
+Account <|-- Staff
+
+Customer "1" -- "0..1" Cart : has
+Customer "1" -- "0..*" Order : places
+
+Cart "1" *-- "1..*" CartItem : contains
+CartItem "0..*" --> "1" Product : refers to
+
+Cart "0..1" o-- "0..*" Product : includes
+
+Order "1" *-- "1..*" OrderItem : contains
+OrderItem "0..*" --> "1" Product : refers to
+
+Staff --> StaffRole
+Order --> OrderStatus
+Order --> PaymentMethod
+Order --> DeliveryMethod
+
+@enduml
