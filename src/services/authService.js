@@ -4,17 +4,21 @@ const User = require('../models/User');
 const usersDatabase = [];
 
 function hashPassword(password) {
-  return crypto.createHash('sha256').update(password).digest('hex');
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `${salt}:${hash}`;
 }
 
 function registerUser(email, password, fullName) {
-  const existingUser = usersDatabase.find(u => u.email === email);
+  const normalizedEmail = email.trim().toLowerCase();
+  const existingUser = usersDatabase.find(u => u.email === normalizedEmail);
+  
   if (existingUser) {
     throw new Error('Користувач з таким email вже існує');
   }
 
   const passwordHash = hashPassword(password);
-  const newUser = new User(usersDatabase.length + 1, email, passwordHash, fullName);
+  const newUser = new User(usersDatabase.length + 1, normalizedEmail, passwordHash, fullName.trim());
   usersDatabase.push(newUser);
 
   return {
