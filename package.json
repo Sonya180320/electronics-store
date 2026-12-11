@@ -1,0 +1,26 @@
+{
+  "name": "electronics-store",
+  "version": "1.0.0",
+  "description": "Web-орієнтована інформаційна система для автоматизації продажу електроніки та побутової техніки. Дозволяє покупцям переглядати каталог, порівнювати характеристики та оформлювати замовлення онлайн, а менеджерам — керувати асортиментом і обробляти заявки.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+  "test": "jest --coverage"
+},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Sonya180320/electronics-store.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Sonya180320/electronics-store/issues"
+  },
+  "homepage": "https://github.com/Sonya180320/electronics-store#readme",
+  "devDependencies": {
+    "jest": "^30.5.2"
+  }
+}
